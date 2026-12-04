@@ -6,6 +6,8 @@ Falls back to $OUTPUT_DIR/entry.png, then /output/entry.png.
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from render import render
 
 
