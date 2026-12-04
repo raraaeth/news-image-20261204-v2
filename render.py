@@ -113,12 +113,31 @@ def scene_kyiv(x, y, w_, h_):
         d.line([x, y + i, x + w_, y + i],
                fill=(int(38 + 120 * t), int(48 + 62 * t), int(86 + 30 * t)))
     d.ellipse([x + w_ - 62, y + 10, x + w_ - 34, y + 38], fill=(238, 190, 90))
+    # faint stars in the upper sky
+    for sx, sy in [(18, 12), (52, 26), (88, 8), (124, 20), (160, 10),
+                   (206, 16), (238, 6), (276, 22), (300, 12), (66, 38)]:
+        d.ellipse([x + sx, y + sy, x + sx + 2, y + sy + 2],
+                  fill=(215, 220, 235))
     sil = (16, 22, 38)
+    sil_far = (52, 62, 92)
     base = y + h_ - 26
+    # distant skyline layer, paler, for depth behind the main blocks
+    for bx, bw, bh in [(24, 30, 34), (70, 24, 44), (128, 28, 36),
+                       (176, 26, 50), (224, 30, 34), (268, 24, 44)]:
+        d.rectangle([x + bx, base - bh, x + bx + bw, base], fill=sil_far)
     # skyline: blocks, a domed church, the TV tower
-    for bx, bw, bh in [(4, 34, 42), (42, 26, 58), (150, 30, 48),
-                       (196, 24, 66), (248, 34, 40), (286, 26, 54)]:
+    blocks = [(4, 34, 42), (42, 26, 58), (150, 30, 48),
+              (196, 24, 66), (248, 34, 40), (286, 26, 54)]
+    for bx, bw, bh in blocks:
         d.rectangle([x + bx, base - bh, x + bx + bw, base], fill=sil)
+    # lit windows in the main blocks: a fixed sparse pattern, some dark
+    for bi, (bx, bw, bh) in enumerate(blocks):
+        for r_, wy in enumerate(range(base - bh + 6, base - 7, 11)):
+            for c_, wx in enumerate(range(bx + 5, bx + bw - 4, 9)):
+                if (r_ * 3 + c_ + bi) % 4 == 0:
+                    continue
+                warm = (243, 196, 96) if (r_ + c_) % 3 else (196, 160, 92)
+                d.rectangle([x + wx, wy, x + wx + 3, wy + 4], fill=warm)
     d.rectangle([x + 84, base - 34, x + 116, base], fill=sil)
     d.polygon([(x + 88, base - 34), (x + 100, base - 52), (x + 112, base - 34)], fill=sil)
     d.ellipse([x + 92, base - 62, x + 108, base - 44], fill=sil)
@@ -149,6 +168,13 @@ def scene_train(x, y, w_, h_):
                fill=(int(150 - 40 * t), int(180 - 30 * t), int(205 - 20 * t)))
     d.polygon([(x, y + 52), (x + 70, y + 14), (x + 140, y + 52)], fill=(110, 128, 110))
     d.polygon([(x + 120, y + 52), (x + 210, y + 8), (x + w_, y + 52)], fill=(96, 116, 100))
+    # snow caps on the two peaks
+    d.polygon([(x + 62, y + 20), (x + 70, y + 14), (x + 78, y + 21),
+               (x + 73, y + 19), (x + 70, y + 23), (x + 67, y + 19)],
+              fill=(238, 242, 244))
+    d.polygon([(x + 202, y + 14), (x + 210, y + 8), (x + 218, y + 15),
+               (x + 213, y + 13), (x + 210, y + 17), (x + 207, y + 13)],
+              fill=(238, 242, 244))
     gy = y + h_ - 30
     d.rectangle([x, gy + 16, x + w_, y + h_], fill=(88, 84, 78))
     d.line([x, gy + 22, x + w_, gy + 22], fill=(60, 58, 54), width=3)
@@ -165,9 +191,21 @@ def scene_train(x, y, w_, h_):
     for cx0 in (104, 196):
         d.rectangle([x + cx0, ty - 6, x + cx0 + 86, gy + 14], fill=(32, 96, 56))
         d.rectangle([x + cx0, ty - 6, x + cx0 + 86, ty + 2], fill=(22, 76, 44))
+        # cream waist stripe and panel seams along the carriage side
+        d.rectangle([x + cx0, ty + 28, x + cx0 + 86, ty + 31],
+                    fill=(232, 220, 180))
         for k in range(4):
+            win = (248, 226, 150) if k % 2 == 0 else (205, 228, 238)
             d.rectangle([x + cx0 + 8 + k * 20, ty + 6, x + cx0 + 22 + k * 20,
-                         ty + 20], fill=(205, 228, 238))
+                         ty + 20], fill=win, outline=(18, 62, 38))
+            if k:
+                d.line([x + cx0 + 2 + k * 20, ty + 4, x + cx0 + 2 + k * 20,
+                        gy + 12], fill=(24, 78, 46), width=1)
+    d.rectangle([x + 14, ty + 28, x + 96, ty + 31], fill=(232, 220, 180))
+    # steam puffs drifting back from the locomotive chimney
+    for px, py, pr in [(78, -32, 4), (66, -37, 5), (54, -41, 6), (42, -45, 7)]:
+        d.ellipse([x + px - pr, ty + py - pr // 2, x + px + pr,
+                   ty + py + pr // 2], fill=(238, 240, 242))
     for wx in (30, 62, 118, 160, 212, 254, 292):
         d.ellipse([x + wx, gy + 8, x + wx + 14, gy + 22], fill=(28, 28, 30),
                   outline=(150, 150, 150), width=1)
@@ -189,13 +227,23 @@ def scene_hormuz(x, y, w_, h_):
                fill=(int(240 - 30 * t), int(196 - 26 * t), int(140 - 10 * t)))
     wy = y + h_ // 2
     d.rectangle([x, wy, x + w_, y + h_], fill=(24, 84, 120))
-    for i in range(5):
-        d.line([x + 10 + i * 30, wy + 12 + (i % 3) * 12,
-                x + 34 + i * 30, wy + 12 + (i % 3) * 12],
+    for i in range(9):
+        d.line([x + 10 + i * 34, wy + 12 + (i % 3) * 12,
+                x + 34 + i * 34, wy + 12 + (i % 3) * 12],
                fill=(90, 160, 195), width=2)
+    for i in range(7):
+        d.line([x + 26 + i * 40, wy + 42 + (i % 2) * 8,
+                x + 52 + i * 40, wy + 42 + (i % 2) * 8],
+               fill=(70, 140, 180), width=2)
     d.polygon([(x, wy), (x, y + 18), (x + 62, y + 30), (x + 84, wy)], fill=(146, 108, 74))
     d.polygon([(x + w_, wy), (x + w_, y + 22), (x + w_ - 58, y + 34),
                (x + w_ - 80, wy)], fill=(146, 108, 74))
+    # rock strata lines on both cliffs
+    for k in range(3):
+        d.line([x + 4, y + 30 + k * 8, x + 44 + k * 10, y + 38 + k * 7],
+               fill=(118, 84, 54), width=2)
+        d.line([x + w_ - 48 - k * 10, y + 40 + k * 7, x + w_ - 4,
+                y + 32 + k * 8], fill=(118, 84, 54), width=2)
     d.ellipse([x + w_ - 56, y + 8, x + w_ - 30, y + 34], fill=(250, 214, 110))
     # tanker: hull, deck houses, containers, bridge tower
     hx, hy = x + 92, wy + 16
@@ -212,6 +260,12 @@ def scene_hormuz(x, y, w_, h_):
         d.rectangle([hx + 129, hy - 31 + k * 8, hx + 143, hy - 26 + k * 8],
                     fill=(70, 110, 140))
     d.line([hx + 136, hy - 34, hx + 136, hy - 44], fill=(60, 60, 60), width=2)
+    # foam wake trailing from the stern
+    for k in range(4):
+        d.line([hx - 6 - k * 12, hy + 12 + k * 2, hx - 2, hy + 10 + k * 3],
+               fill=(190, 225, 240), width=2)
+    d.line([hx - 52, hy + 24, hx + 30, hy + 22], fill=(150, 200, 225),
+           width=2)
     # naval mines bobbing in the channel
     for mx, my in [(70, 26), (268, 34), (238, 12)]:
         mx, my = x + mx, wy + my
@@ -575,8 +629,10 @@ def draw_numbers():
     for i, (big, lab) in enumerate(NUMBERS):
         cx = 8 + i * cw
         fb = SERIF_B(27)
-        d.text((cx + 6, y0 + 18), big, font=fb, fill=GOLD)
-        block(cx + 6, y0 + 47, lab, SANS(8), cw - 12,
+        d.text((cx + 6, y0 + 17), big, font=fb, fill=GOLD)
+        d.rectangle([cx + 6, y0 + 44, cx + 6 + text_w(big, fb), y0 + 46],
+                    fill=GOLD)
+        block(cx + 6, y0 + 48, lab, SANS(8), cw - 12,
               fill=(215, 225, 238), lh=10, max_lines=1)
         if i:
             d.line([cx, y0 + 12, cx, y1 - 8], fill=(70, 100, 140), width=1)
@@ -606,11 +662,11 @@ def draw_mid(md, x, y, w_, h_):
     badge(x + 14, y + 14, md["num"], r=10)
     tx = x + sw + 7
     tw = x + w_ - tx - 6
-    ty = block(tx, y + 4, md["head"], SERIF_B(11), tw, lh=13, max_lines=2)
-    ty = block(tx, ty + 1, md["deck"], SANS(8), tw, lh=10, max_lines=3)
+    ty = block(tx, y + 5, md["head"], SERIF_B(11), tw, lh=14, max_lines=2)
+    ty = block(tx, ty + 2, md["deck"], SANS(8), tw, lh=11, max_lines=3)
     lw = text_w("WHY: ", SANS_B(7))
     d.text((tx, ty + 2), "WHY: ", font=SANS_B(7), fill=RED)
-    block(tx + lw, ty + 2, md["why"], SANS(7), tw - lw, lh=9, max_lines=2)
+    block(tx + lw, ty + 2, md["why"], SANS(7), tw - lw, lh=10, max_lines=2)
     d.text((tx, y + h_ - 12), md["src"], font=SANS(7), fill=GRAY)
     chip(x + w_ - 5, y + h_ - 15, md["status"], 7)
 
@@ -667,8 +723,10 @@ def draw_map(x, y, w_, h_):
     for num, lon, lat in PINS:
         px, py = proj(lon, lat)
         r = 7
+        d.ellipse([px - r + 1, py - r + 2, px + r + 1, py + r + 2],
+                  fill=(8, 26, 46))
         d.ellipse([px - r, py - r, px + r, py + r], fill=RED,
-                  outline=WHITE, width=1)
+                  outline=WHITE, width=2)
         f = SANS_B(9 if num < 10 else 8)
         s = str(num)
         d.text((px - text_w(s, f) / 2, py - f.size / 2 - 1), s, font=f,
@@ -687,8 +745,8 @@ def draw_briefs(x, y, w_):
         cx = x + col * (colw + 14)
         num = "%d." % (14 + i)
         d.text((cx, yy[col]), num, font=SANS_B(8), fill=RED)
-        yy[col] = block(cx + 20, yy[col], b, f, colw - 20, lh=9,
-                        max_lines=2) + 1
+        yy[col] = block(cx + 20, yy[col], b, f, colw - 20, lh=10,
+                        max_lines=2) + 3
 
 
 def draw_footer():
